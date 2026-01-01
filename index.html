@@ -1,0 +1,528 @@
+<!doctype html> 
+ <html lang="zh-CN"> 
+ <head> 
+   <meta charset="UTF-8" /> 
+   <meta name="viewport" content="width=device-width, initial-scale=1.0"/> 
+   <title>你更适合哪家 MBB？｜7题趣味测评</title> 
+   <meta name="description" content="McKinsey / BCG / Bain 7题闯关测一测。结果可分享链接对比（不采集个人信息）。"/> 
+ 
+   <!-- OG（可选，但微信预览更稳） --> 
+   <meta property="og:title" content="你更适合哪家 MBB？｜7题趣味测评" /> 
+   <meta property="og:description" content="McKinsey / BCG / Bain 7题闯关测一测。结果可分享链接对比（不采集个人信息）。" /> 
+   <meta property="og:type" content="website" /> 
+ 
+   <style> 
+     body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif; 
+       margin:0;background:#f3f4f6;color:#1f2937;} 
+     .wrap{max-width:480px;margin:20px auto;background:#fff;min-height:90vh;border-radius:24px;box-shadow:0 4px 20px rgba(0,0,0,0.05);padding:24px;position:relative;overflow:hidden;} 
+     
+     /* Progress Bar */
+     .progress-bar {position:absolute;top:0;left:0;right:0;height:4px;background:#e5e7eb;}
+     .progress-fill {height:100%;background:#8b5cf6;transition:width 0.3s ease;}
+
+     /* Common */
+     .muted{color:#6b7280;font-size:13px;line-height:1.5;} 
+     .h1{font-size:24px;font-weight:800;margin:0 0 8px;color:#111827;} 
+     .h2{font-size:16px;font-weight:700;margin:0 0 10px;color:#374151;} 
+     .row{display:flex;gap:10px;flex-wrap:wrap;} 
+
+     /* Cards inside pages */
+     .card{background:#fff; padding:0; margin:0 0 20px; border-radius: 16px;}
+     .inner-card {border:1px solid #e5e7eb; border-radius:16px; padding:16px; margin-bottom:12px; background: #fff;}
+
+     /* Buttons */
+     .btn{appearance:none;border:0;border-radius:999px;padding:16px;font-weight:700;cursor:pointer;transition:all .2s; font-size:16px; width:100%;} 
+     .btn:active{transform:scale(0.98)}
+     .btn-primary{background:#000;color:white;} 
+     .btn-ghost{background:#f3f4f6;color:#374151;} 
+     .btn:disabled{opacity:.3;cursor:not-allowed} 
+
+     /* Quiz Specific */
+     .header {display:flex;align-items:center;margin-bottom:24px;padding-top:10px;}
+     .back-btn {background:none;border:none;cursor:pointer;padding:8px;margin-right:8px;font-size:20px;}
+     .header-title {font-weight:700;font-size:16px;flex:1;text-align:center;margin-right:32px;}
+     
+     .question-meta {color:#8b5cf6;font-size:14px;font-weight:600;margin-bottom:8px;}
+     .question-text {font-size:20px;font-weight:700;margin-bottom:24px;line-height:1.4;color:#111827;}
+
+     .opt{display:flex;justify-content:space-between;align-items:center;padding:16px;margin-bottom:12px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;cursor:pointer;transition:all .2s;color:#374151;} 
+     .opt:hover{border-color:#d1d5db;} 
+     .opt.selected{background:#f5f3ff;border-color:#8b5cf6;} 
+     .opt-icon {width:24px;height:24px;border-radius:50%;border:2px solid #e5e7eb;flex-shrink:0;margin-left:12px;display:flex;align-items:center;justify-content:center;}
+     .opt.selected .opt-icon {background:#8b5cf6;border-color:#8b5cf6;color:white;}
+     .opt.selected .opt-icon::after {content:"✓";font-size:14px;font-weight:bold;}
+
+     /* Landing & Result tweaks */
+     .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px} 
+     .company-card {position:relative; overflow:hidden; z-index:1; padding: 16px; border:1px solid #e5e7eb; border-radius:14px; background: #f9fafb;}
+     .company-bg {position:absolute; right:-10px; bottom:-10px; width:120px; height:60px; object-fit:contain; opacity:0.1; transform:rotate(-10deg); z-index:-1; pointer-events:none;}
+     .company-content {position:relative; z-index:2; padding-right: 20px;}
+     .header-card {display:flex; flex-direction:column; gap: 20px;} /* Stacked on mobile default */
+
+     @media(max-width:520px){
+       .grid2{grid-template-columns:1fr}
+       .wrap{margin:0; border-radius:0; min-height:100vh;}
+     } 
+     code{background:#f3f4f6;border:1px solid #e5e7eb;padding:2px 6px;border-radius:8px;color:#6b7280} 
+     .small{font-size:12px;color:#9ca3af} 
+     textarea{width:100%;min-height:70px;background:#f9fafb;color:#374151;border:1px solid #e5e7eb;border-radius:12px;padding:10px} 
+   </style> 
+ </head> 
+ 
+ <body> 
+   <div class="wrap" id="app"></div> 
+ 
+ <script> 
+ /** ========================= 
+  *  1) 题库（Q1–Q7 全文） 
+  *  ========================= */ 
+ const QUIZ_VERSION = "v1"; 
+ 
+ const QUESTIONS = [ 
+   { 
+     id: "Q1", 
+     tag: "思维习惯", 
+     stem: "当你面对一个从未见过的复杂商业难题时，你的第一直觉是？", 
+     options: { 
+       A: "拿出纸笔，先画出逻辑树，把问题拆解成互不重叠的几个部分（MECE），逐个击破。", 
+       B: "兴奋地思考有没有前人没想过的创新角度，试图寻找一个独特的切入点来颠覆传统认知。", 
+       C: "马上拉上身边的队友开个会，大家集思广益，看看能不能凑出最务实可行的方案。", 
+       D: "感到头大，为什么不能直接告诉我怎么做？或者有没有现成的模版套一下？", 
+     } 
+   }, 
+   { 
+     id: "Q2", 
+     tag: "团队合作", 
+     stem: "在一个高压的项目组里，你最理想的团队氛围是怎样的？", 
+     options: { 
+       A: "专业高效：大家各司其职，每个人都是自己模块的专家，不需要太多废话，结果说话。", 
+       B: "智力激荡：大家像在大学辩论社一样，互相挑战对方的观点，享受思维碰撞出的火花。", 
+       C: "亲密无间：大家像战友甚至家人，\"One for all, all for one\"，绝不让任何一个人掉队。", 
+       D: "各自安好：我希望能独立完成我的工作，不要在这个时候还要搞什么Team Building。", 
+     } 
+   }, 
+   { 
+     id: "Q3", 
+     tag: "面试偏好", 
+     stem: "假设你在面试，你更希望面试官扮演什么角色？", 
+     options: { 
+       A: "严厉的考官：不断挑战我的逻辑漏洞，测试我的抗压能力，引导我一步步得出标准答案。", 
+       B: "开放的引导者：给我一个模糊的大方向，让我自己掌控对话的节奏，自由探索各种可能性。", 
+       C: "平等的合作者：我们可以像未来的同事一样对话，他会给我反馈，我们一起把这个Case做出来。", 
+       D: "倾听者：最好别打断我，让我把背好的答案完整背诵出来。", 
+     } 
+   }, 
+   { 
+     id: "Q4", 
+     tag: "成就感来源", 
+     stem: "在一段实习结束后，什么事情会让你觉得最有成就感？", 
+     options: { 
+       A: "我向CEO做了一次完美的汇报，我的逻辑无懈可击，展现了极强的专业影响力。", 
+       B: "我发现了一个连客户自己都没意识到的深刻洞察（Insight），提出了一个极其聪明的战略方向。", 
+       C: "我提出的方案真的被客户落地执行了，并且我和客户团队建立了深厚的私人友谊。", 
+       D: "终于结束了，拿到了实习证明，而且这期间我没有因为加班而秃头。", 
+     } 
+   }, 
+   { 
+     id: "Q5", 
+     tag: "社交风格", 
+     stem: "周五晚上的公司聚会（Happy Hour），你更倾向于哪种画风？", 
+     options: { 
+       A: "在高档酒吧，大家穿着得体，拿着香槟讨论全球经济趋势或最近的职业发展。", 
+       B: "在一家特色的小酒馆，大家热烈地讨论最近读的一本哲学书或者某个前沿科技话题。", 
+       C: "在KTV或者大排档，大家喝得面红耳赤，互相搭着肩膀唱歌，甚至策划周末一起去滑雪。", 
+       D: "我能不去吗？我想回家躺着刷剧。", 
+     } 
+   }, 
+   { 
+     id: "Q6", 
+     tag: "对待异议", 
+     stem: "当你发现团队的领导（Partner）提出了一个你觉得有问题的观点时，你会？", 
+     options: { 
+       A: "Obligation to dissent：我有义务提出异议。我会整理好数据和逻辑，正式地向他证明他是错的。", 
+       B: "Challenge thinking：我会提出一个反向的假设，试图引导大家思考另一种更有趣的可能性。", 
+       C: "Constructive feedback：我会私下找机会和他沟通，委婉地表达我的顾虑，并提出补救方案。", 
+       D: "既然是大老板说的，那肯定有他的道理，我照做就是了，多一事不如少一事。", 
+     } 
+   }, 
+   { 
+     id: "Q7", 
+     tag: "核心驱动力", 
+     stem: "你为什么想进咨询行业？（灵魂拷问）", 
+     options: { 
+       A: "我想成为全球顶尖的商业领袖，建立最强大的精英人脉网络。", 
+       B: "我享受解决世界上最难问题的智力快感，我想成为思想领袖。", 
+       C: "我喜欢帮助企业解决实际问题，并享受和一群聪明有趣的人一起工作的过程。", 
+       D: "听说工资高，出差住五星级酒店，听起来很体面。", 
+     } 
+   }, 
+ ]; 
+ 
+ /** ========================= 
+  *  2) 结果文案（全部补齐） 
+  *  ========================= */ 
+ const COPY = { 
+   disclaimer: "趣味自测，不代表任何招聘结果｜不采集个人信息｜不保存逐题答案", 
+   result_single: { 
+     McKinsey: "你天生具有结构化思维和领导力气质。你追求极致的专业和效率，能够在高压下保持冷静。McKinsey 的“精英特种部队”文化最适合你。", 
+     BCG: "你是一个充满好奇心的思想家。你不满足于标准答案，喜欢探索未知和创新。BCG 这种鼓励“Out of the box”和学术氛围的环境是你的乐园。", 
+     Bain: "你是一个高情商的实干家。你不仅聪明，更懂得协作和落地。Bain 那种“Work hard, play hard”以及像家庭一样的支持性文化会让你如鱼得水。", 
+     Retry: "咨询行业的高压、快节奏和对主动性的极高要求可能并不是你现阶段的最佳选择。或许你可以看看甲方战略、Tech公司或者WLB（工作生活平衡）更好的行业？" 
+   }, 
+   result_dual: { 
+     "McKinsey|BCG": "你兼具两种特质：一边偏好“结构化拆解与专业影响力”，一边又享受“开放探索与创新洞察”。你既能把复杂问题拆清楚，也愿意挑战“标准答案”。更适合哪一家，往往取决于你更在意“体系化执行”还是“思想火花与独特视角”。", 
+     "McKinsey|Bain": "你同时具备“强结构与高执行”，也重视“团队协作与方案落地”。你既能把问题拆到足够清楚，也愿意把事情真正推进到结果。更适合哪一家，取决于你更偏好“精英式高压高标准”还是“战友情更强、一起把事做成”的氛围。", 
+     "BCG|Bain": "你既喜欢“新颖的角度与思维碰撞”，也看重“务实推进与团队氛围”。你不满足于套框架，但也不会只停留在想法层面，而是愿意把方案推向可执行。更适合哪一家，取决于你更偏好“更强的思想探索”还是“更强的结果导向与文化契合”。", 
+   }, 
+   result_abc_tie: "你的特质非常均衡：既能结构化拆解，也喜欢挑战传统认知，还重视协作与落地。由于本测评采用“二选输出”的展示方式，你会看到两个最接近的画像；建议你重新做一次，或在真实面试与项目体验中进一步确认自己的偏好。", 
+ 
+   landing: { 
+     title: "你更适合哪家 MBB？", 
+     subtitle: "McKinsey / BCG / Bain — 7 题闯关测一测", 
+     note1: "这是一个趣味自测，不代表任何招聘结果。", 
+     note2: "结果可分享给朋友对比（仅分享链接，不采集个人信息）。", 
+     start: "开始闯关（7 题）" 
+   }, 
+   share: { 
+     title: "怎么分享？", 
+     line1: "1）点击右上角「…」", 
+     line2: "2）选择「发送给朋友」或「分享到朋友圈」", 
+     ok: "我知道了", 
+     copy: "复制链接", 
+     copied: "已复制链接，去微信粘贴发送吧", 
+     copyFail: "复制失败，请长按手动复制" 
+   }, 
+   expired: { 
+     title: "这个结果已过期", 
+     desc: "分享链接仅保留 30 天。你可以重新测一次生成新的结果链接。", 
+     cta: "重新测评" 
+   } 
+ }; 
+ 
+ /** ========================= 
+  *  3) 判定规则（你们确认版） 
+  *     - D 绝对优先（含并列） 
+  *     - A/B/C 并列最高 -> 双结果 
+  *     - A/B/C 三并列 -> 固定输出 McKinsey/BCG（v1） 
+  *  ========================= */ 
+ function countScores(answers) { 
+   const scores = {A:0,B:0,C:0,D:0}; 
+   for (const a of answers) scores[a] = (scores[a] || 0) + 1; 
+   return scores; 
+ } 
+ 
+ function decide(scores) { 
+   const m = Math.max(scores.A, scores.B, scores.C, scores.D); 
+ 
+   // R1: D priority 
+   if (scores.D === m) { 
+     return { type: "retry", labels: ["Retry"], copy: COPY.result_single.Retry }; 
+   } 
+ 
+   // R2: among A/B/C 
+   const top = Math.max(scores.A, scores.B, scores.C); 
+   const labels = []; 
+   if (scores.A === top) labels.push("McKinsey"); 
+   if (scores.B === top) labels.push("BCG"); 
+   if (scores.C === top) labels.push("Bain"); 
+ 
+   if (labels.length === 1) { 
+     return { type: "single", labels, copy: COPY.result_single[labels[0]] }; 
+   } 
+ 
+   // two-way tie 
+   if (labels.length === 2) { 
+     const key = labels.join("|"); 
+     return { type: "dual", labels, copy: COPY.result_dual[key] || "" }; 
+   } 
+ 
+   // three-way tie normalization for v1 
+   const labels2 = ["McKinsey", "BCG"]; 
+   return { type: "dual", labels: labels2, copy: COPY.result_abc_tie }; 
+ } 
+ 
+ /** ========================= 
+  *  4) “静态分享链接”实现（无后端） 
+  *     - URL hash 仅保存：version + scores + result_labels + type 
+  *     - 不保存逐题答案 
+  *  ========================= */ 
+ function encodeSnapshotToHash(snapshot) { 
+   // v=v1&s=3,3,1,0&t=dual&l=McKinsey|BCG 
+   const s = [snapshot.scores.A, snapshot.scores.B, snapshot.scores.C, snapshot.scores.D].join(","); 
+   const l = snapshot.result.labels.join("|"); 
+   const t = snapshot.result.type; 
+   const v = snapshot.quiz_version; 
+   return `#v=${encodeURIComponent(v)}&s=${encodeURIComponent(s)}&t=${encodeURIComponent(t)}&l=${encodeURIComponent(l)}`; 
+ } 
+ 
+ function decodeSnapshotFromHash() { 
+   const h = location.hash || ""; 
+   if (!h.startsWith("#v=")) return null; 
+   const qs = h.slice(1).split("&").reduce((acc, kv) => { 
+     const [k, v] = kv.split("="); 
+     acc[k] = decodeURIComponent(v || ""); 
+     return acc; 
+   }, {}); 
+   if (!qs.v || !qs.s || !qs.t || !qs.l) return null; 
+ 
+   const parts = qs.s.split(",").map(x => parseInt(x, 10)); 
+   if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null; 
+ 
+   const scores = { A: parts[0], B: parts[1], C: parts[2], D: parts[3] }; 
+   const labels = qs.l ? qs.l.split("|").filter(Boolean) : []; 
+   const type = qs.t; 
+ 
+   return { 
+     quiz_version: qs.v, 
+     scores, 
+     result: { type, labels } 
+   }; 
+ } 
+ 
+ /** ========================= 
+  *  5) 极简 UI（Landing → Quiz → Result） 
+  *  ========================= */ 
+ const app = document.getElementById("app"); 
+ 
+ let state = { 
+   step: "landing",       // landing | quiz | result 
+   idx: 0, 
+   answers: [],           // ["A","B",...] 
+   selected: null, 
+   snapshot: null 
+ }; 
+ 
+ function render() { 
+   // 如果 URL hash 带 snapshot，则直接进入“分享结果页” 
+   const shared = decodeSnapshotFromHash(); 
+   if (shared && state.step === "landing" && !state.snapshot) { 
+     const decided = decide(shared.scores); // 用同规则重算，确保一致 
+     state.snapshot = { quiz_version: shared.quiz_version, scores: shared.scores, result: decided }; 
+     state.step = "result"; 
+   } 
+ 
+   if (state.step === "landing") return renderLanding(); 
+   if (state.step === "quiz") return renderQuiz(); 
+   if (state.step === "result") return renderResult(); 
+ } 
+ 
+ function renderLanding() { 
+   app.innerHTML = ` 
+     <div class="card header-card"> 
+       <div>
+         <div class="h1">${COPY.landing.title}</div> 
+         <div class="h2">${COPY.landing.subtitle}</div> 
+         <div class="muted">${COPY.landing.note1}<br/>${COPY.landing.note2}</div> 
+       </div>
+       <div>
+         <button class="btn btn-primary" id="startBtn" style="white-space:nowrap; padding: 16px 24px; font-size:16px;">${COPY.landing.start}</button> 
+       </div>
+     </div> 
+ 
+     <div class="card"> 
+       <div class="h2">三家“人设”速览</div> 
+       <div class="grid2"> 
+         <div class="company-card"> 
+           <img src="pic/mckinsey.png" class="company-bg">
+           <div class="company-content">
+             <div class="h2">McKinsey｜结构化精英</div> 
+             <div class="muted">关键词：结构化、全球化、高压、专家导向</div> 
+             <div class="muted">风格：MECE、面试官主导（Interviewer-led）、看重领导力</div> 
+             <div class="muted">文化信条：Obligation to dissent（有异议的义务）</div> 
+           </div>
+         </div> 
+         <div class="company-card"> 
+           <img src="pic/bcg.webp" class="company-bg">
+           <div class="company-content">
+             <div class="h2">BCG｜创新思想家</div> 
+             <div class="muted">关键词：创新、定制化、学术感、智力挑战</div> 
+             <div class="muted">风格：Out of the box、候选人主导（Candidate-led）、强调洞察</div> 
+             <div class="muted">文化信条：Insight（洞察）</div> 
+           </div>
+         </div> 
+         <div class="company-card"> 
+           <img src="pic/bain.png" class="company-bg">
+           <div class="company-content">
+             <div class="h2">Bain｜务实协作派</div> 
+             <div class="muted">关键词：协作、落地、人情味、Results-oriented</div> 
+             <div class="muted">风格：文化契合、团队互助、Work hard, play hard</div> 
+             <div class="muted">文化信条：True North（做正确的事）</div> 
+           </div>
+         </div> 
+       </div> 
+     </div> 
+   `; 
+   document.getElementById("startBtn").onclick = () => { 
+     state.step = "quiz"; 
+     state.idx = 0; 
+     state.answers = []; 
+     state.selected = null; 
+     state.snapshot = null; 
+     location.hash = ""; // 清掉分享 hash 
+     render(); 
+   }; 
+ } 
+ 
+ function renderQuiz() { 
+   const q = QUESTIONS[state.idx]; 
+   const pct = Math.round(((state.idx) / QUESTIONS.length) * 100); 
+   const selected = state.selected; 
+ 
+   // Shuffle options for display
+   const entries = Object.entries(q.options);
+   // Simple shuffle
+   for (let i = entries.length - 1; i > 0; i--) {
+     const j = Math.floor(Math.random() * (i + 1));
+     [entries[i], entries[j]] = [entries[j], entries[i]];
+   }
+
+   const optsHtml = entries.map(([k, v]) => { 
+     const cls = (selected === k) ? "opt selected" : "opt"; 
+     return `<div class="${cls}" data-k="${k}"> 
+       <div style="flex:1; font-weight:500;">${v}</div> 
+       <div class="opt-icon"></div>
+     </div>`; 
+   }).join(""); 
+ 
+   app.innerHTML = ` 
+     <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+     
+     <div class="header">
+       <button class="back-btn" id="prevBtn" ${state.idx === 0 ? "disabled" : ""}>←</button>
+       <div class="header-title">MBB 趣味测评</div>
+     </div>
+ 
+     <div class="card"> 
+       <div class="question-meta">Questions ${state.idx + 1} of ${QUESTIONS.length}</div>
+       <div class="question-text">${q.stem}</div>
+       <div style="display:flex;flex-direction:column;gap:12px;"> 
+         ${optsHtml} 
+       </div> 
+     </div> 
+ 
+     <div class="card" style="margin-top:auto"> 
+       <button class="btn btn-primary" id="nextBtn" ${selected ? "" : "disabled"}> 
+         ${state.idx === QUESTIONS.length - 1 ? "查看结果" : "Next →"} 
+       </button> 
+     </div> 
+   `; 
+ 
+   // option click 
+   [...app.querySelectorAll(".opt")].forEach(el => { 
+     el.onclick = () => { 
+       const k = el.getAttribute("data-k");
+       state.selected = k;
+       
+       // Update UI directly 
+       app.querySelectorAll(".opt").forEach(o => {
+         const isSelected = o.getAttribute("data-k") === k;
+         if (isSelected) {
+           o.classList.add("selected");
+         } else {
+           o.classList.remove("selected");
+         }
+       });
+
+       // Enable Next button
+       document.getElementById("nextBtn").disabled = false;
+     }; 
+   }); 
+ 
+   document.getElementById("prevBtn").onclick = () => { 
+       if (state.idx > 0) {
+         state.idx -= 1;
+         state.selected = state.answers.pop(); // Restore last answer to selection
+         render();
+       }
+     }; 
+ 
+   document.getElementById("nextBtn").onclick = () => { 
+     if (!state.selected) return; 
+ 
+     state.answers.push(state.selected); 
+     state.selected = null; 
+ 
+     if (state.idx < QUESTIONS.length - 1) { 
+       state.idx += 1; 
+       render(); 
+       return; 
+     } 
+ 
+     // finish -> result 
+     const scores = countScores(state.answers); 
+     const result = decide(scores); 
+     state.snapshot = { quiz_version: QUIZ_VERSION, scores, result }; 
+     state.step = "result"; 
+     render(); 
+   }; 
+ } 
+ 
+ function renderResult() { 
+   const snap = state.snapshot; 
+   if (!snap) { 
+     // 防御：没快照就回首页 
+     state.step = "landing"; 
+     render(); 
+     return; 
+   } 
+ 
+   const { scores, result } = snap; 
+   const title = 
+     result.type === "single" ? `你的匹配结果：${result.labels[0]}` : 
+     result.type === "dual"   ? `你的匹配结果：${result.labels.join(" & ")}` : 
+                               `你的匹配结果：暂无明确倾向`; 
+ 
+   // 动态 title（改善分享预览，且不含 PII） 
+   document.title = (result.type === "single") 
+     ? `TA 的结果：更适合 ${result.labels[0]}｜MBB 7题测评` 
+     : (result.type === "dual") 
+       ? `TA 更像：${result.labels.join("/")}｜MBB 7题测评` 
+       : `TA 的结果：都不适合（建议重做）｜MBB 7题测评`; 
+
+   // Images Logic
+   const IMG_MAP = {
+     "McKinsey": "pic/mckinsey.png",
+     "BCG": "pic/bcg.webp",
+     "Bain": "pic/bain.png"
+   };
+   
+   let imgsHtml = "";
+     if (result.type !== "retry") {
+       imgsHtml = `<div class="row" style="justify-content:center;margin:20px 0;">` + 
+         result.labels.map(l => IMG_MAP[l] ? `<img src="${IMG_MAP[l]}" style="height:80px;object-fit:contain;background:#fff;padding:12px;border-radius:12px;border:1px solid #e5e7eb;">` : "").join("") + 
+         `</div>`;
+     }
+   
+     app.innerHTML = ` 
+       <div class="card" style="text-align:center; padding: 20px 0;"> 
+         <div class="h1" style="font-size:24px; margin-bottom:16px;">${title}</div> 
+         ${imgsHtml}
+       </div> 
+   
+       <div class="card" style="margin-bottom: 40px;"> 
+         <div class="h2" style="font-size:18px; margin-bottom:12px;">评语</div> 
+         <div style="white-space:pre-wrap;font-size:16px;line-height:1.8;color:#111827;background:#f9fafb;padding:20px;border-radius:12px;border:1px solid #e5e7eb;">${result.copy}</div> 
+       </div> 
+   
+       <div class="card" style="text-align:center; margin-top:auto;"> 
+         <button class="btn btn-primary" id="retryBtn" style="width:100%">再测一次</button> 
+       </div> 
+     `; 
+ 
+   document.getElementById("retryBtn").onclick = () => { 
+     state.step = "landing"; 
+     state.idx = 0; 
+     state.answers = []; 
+     state.selected = null; 
+     state.snapshot = null; 
+     location.hash = ""; 
+     document.title = "你更适合哪家 MBB？｜7题趣味测评"; 
+     render(); 
+   }; 
+ } 
+ 
+ // init 
+ render(); 
+ </script> 
+ </body> 
+ </html>
